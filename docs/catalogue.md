@@ -1,6 +1,6 @@
 # Catalogue reference
 
-The catalogue is a closed, versioned evidence set under `catalogue/`, currently version `2026.07`. Source types live in `catalogue/types/`; Korean realisations live in `catalogue/realisations/ko/`; probe rows, drafts, reviews, precedents, human confirmations, and dialect decisions are sibling artifacts. A type being listed is not a claim that it is canonical or sealable.
+The catalogue is a closed, versioned evidence set under `catalogue/`, currently version `2026.11`. Source types live in `catalogue/types/`; Korean realisations live in `catalogue/realisations/ko/`; probe rows, drafts, reviews, precedents, human confirmations, and dialect decisions are sibling artifacts. A type being listed is not a claim that it is canonical or sealable.
 
 ## Axes
 

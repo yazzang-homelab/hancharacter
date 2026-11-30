@@ -110,6 +110,26 @@ class ContractAuthority(unittest.TestCase):
     def test_seal_currency_is_checked(self):
         self.assertIn('_seal_is_current', self._called_attributes())
 
+    def test_an_unsealed_contract_is_not_called_stale(self):
+        # A contract whose seal was refused has no seal at all. Calling that
+        # "stale" sends the reader to re-seal, when the seal findings are what
+        # explain why it cannot be sealed.
+        from unittest import mock
+        with mock.patch.object(vr._contracts, 'validate_contract', return_value=[]):
+            with self.assertRaises(vr.VoiceRunError) as caught:
+                vr.VoiceRunRequest(**minimal_kwargs(contracts=[{'character_id': 'x'}]))
+        message = str(caught.exception)
+        self.assertIn('no seal', message)
+        self.assertNotIn('stale', message)
+
+    def test_a_stale_seal_is_still_called_stale(self):
+        from unittest import mock
+        contract = {'character_id': 'x',
+                    'seal': {'algorithm': 'sha256', 'hash': 'a' * 64}}
+        with mock.patch.object(vr._contracts, 'validate_contract', return_value=[]):
+            with self.assertRaisesRegex(vr.VoiceRunError, 'not current'):
+                vr.VoiceRunRequest(**minimal_kwargs(contracts=[contract]))
+
     def test_an_invalid_contract_is_refused(self):
         with self.assertRaisesRegex(vr.VoiceRunError, 'invalid'):
             vr.VoiceRunRequest(**minimal_kwargs(contracts=[{}]))

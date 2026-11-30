@@ -363,5 +363,32 @@ class LintTests(unittest.TestCase):
             self._axes(["not_a_type"])
 
 
+class ShippedPatternRecallTests(unittest.TestCase):
+    """A shipped pattern that misses a common spelling under-counts source density.
+
+    Under-counting is not neutral: the contract seals the measured density, and a
+    LOSS gate keyed to a density that is too low lets a flattened voice pass.
+    """
+
+    def _matches(self, type_id, surface):
+        from hancharacter import measure
+
+        entry = typology.load_types()[type_id]
+        return measure.get_plugin(entry["source_lang"]).match(
+            surface, entry["axis"], entry["pattern_set"]
+        )
+
+    def test_elder_pronoun_matches_in_hiragana_and_katakana(self):
+        # Katakana ワシ is the common game-script spelling of the same pronoun
+        # (A Link to the Past, JP v1.0: eleven lines across seven speakers).
+        for surface in ("わしの名はアジナーですじゃ。", "ワシの名はアジナーですじゃ。",
+                        "いかにもワシが長老であり", "ワシは,お前を信じとるよ。"):
+            self.assertTrue(self._matches("ja_elder_lexicon", surface), surface)
+
+    def test_elder_pronoun_does_not_match_unrelated_katakana(self):
+        # ワシ as the bird (鷲) without a following particle stays unmatched.
+        self.assertFalse(self._matches("ja_elder_lexicon", "空にワシ。"))
+
+
 if __name__ == "__main__":
     unittest.main()
