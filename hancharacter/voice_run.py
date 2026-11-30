@@ -159,6 +159,11 @@ class VoiceRunRequest:
         if errors:
             raise VoiceRunError("contract is invalid: %s" % "; ".join(errors))
 
+        if not isinstance(contract.get("seal"), Mapping):
+            raise VoiceRunError(
+                "the contract carries no seal; only a sealed contract can be "
+                "judged. If contracts.seal refused it, its findings say why - "
+                "re-sealing the same evidence will refuse again.")
         if not _contracts._seal_is_current(contract):
             raise VoiceRunError(
                 "the contract seal is not current; re-seal before running the "
